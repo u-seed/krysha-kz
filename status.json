@@ -1,1 +1,1 @@
-{"ok":false,"time":"2026-12-02T22:22:44+0500","error":"не удалось получить https://krisha.kz/prodazha/kvartiry/aktau/: HTTPSConnectionPool(host='krisha.kz', port=443): Max retries exceeded with url: /prodazha/kvartiry/aktau/?das%5Blive.rooms%5D=2 (Caused by ConnectTimeoutError(<HTTPSConnection(host='krisha.kz', port=4"}
+{"ok":false,"time":"2026-12-04T02:27:30+0500","error":"не удалось получить https://krisha.kz/prodazha/kvartiry/aktau/: HTTP 403"}
