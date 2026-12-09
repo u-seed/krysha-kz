@@ -1,0 +1,20 @@
+name: probe
+on:
+  push:
+    branches: [probe-runners]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, windows-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install curl_cffi
+      - run: python -c "from curl_cffi import requests as r; print('KRISHA_STATUS', r.get('https://krisha.kz/prodazha/kvartiry/aktau/', impersonate='chrome', timeout=40).status_code)"
