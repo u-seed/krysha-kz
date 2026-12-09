@@ -357,7 +357,7 @@ function renderSettings(){
 function renderBanners(){
   var h='';
   if(D.sample)h+='<div class="banner warn">Это пример данных от 17 окт. Настоящие объявления появятся после первого ежедневного сбора (GitHub → Actions).</div>';
-  if(STATUS&&STATUS.ok===false)h+='<div class="banner err">Последний сбор не удался: '+esc(STATUS.error||'ошибка')+'. Показаны данные предыдущего сбора.</div>';
+  if(STATUS&&STATUS.ok===false)h+='<div class="banner warn">Автоматический сбор отключён. Показаны объявления на 22.11.2026, цены и наличие могли измениться.</div>';
   document.getElementById('banners').innerHTML=h;
 }
 function renderAll(){renderHead();renderBanners();renderList();if(document.getElementById('set').classList.contains('open'))renderSettings()}
