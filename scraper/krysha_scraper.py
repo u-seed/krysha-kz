@@ -14,6 +14,7 @@
 import argparse
 import json
 import math
+import os
 import random
 import re
 import sys
@@ -621,6 +622,26 @@ def found_total(soup):
 #  Сеть
 # --------------------------------------------------------------------------
 
+def use_proxy(s):
+    # прокси задаётся секретом репозитория KRISHA_PROXY; без него всё работает как раньше
+    p = os.environ.get("KRISHA_PROXY", "").strip()
+    if p:
+        s.proxies = {"http": p, "https": p}
+    return s
+
+
+def hide_proxy(text):
+    # status.json публичный: адрес и пароль прокси не должны туда попасть
+    p = os.environ.get("KRISHA_PROXY", "").strip()
+    if not p:
+        return text
+    host = p.split("://")[-1].rsplit("@", 1)[-1].split("/")[0]
+    for secret in [p, host, host.split(":")[0]] + re.split(r"[:@/]+", p.split("://")[-1]):
+        if len(secret) >= 4:
+            text = text.replace(secret, "***")
+    return text
+
+
 def make_session():
     # krisha.kz стал отдавать 403 обычному requests с серверов GitHub (с 23.11) —
     # пробуем TLS-отпечаток настоящего Chrome (curl_cffi), если он установлен
@@ -628,7 +649,7 @@ def make_session():
         from curl_cffi import requests as cr
         s = cr.Session(impersonate="chrome")
         s.headers.update({"Accept-Language": "ru-RU,ru;q=0.9,en;q=0.5"})
-        return s
+        return use_proxy(s)
     except Exception:  # noqa: BLE001
         pass
     import requests
@@ -638,7 +659,7 @@ def make_session():
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.5",
     })
-    return s
+    return use_proxy(s)
 
 
 def fetch(sess, url, params=None, retries=3):
@@ -657,7 +678,7 @@ def fetch(sess, url, params=None, retries=3):
             r.raise_for_status()
             return r.text
         except Exception as e:  # noqa: BLE001
-            last = str(e)[:200]
+            last = hide_proxy(str(e))[:200]
             time.sleep(3 * (attempt + 1))
     raise Blocked("не удалось получить %s: %s" % (url, last))
 
