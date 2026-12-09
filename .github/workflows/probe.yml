@@ -5,16 +5,16 @@ on:
 permissions:
   contents: read
 jobs:
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, macos-15-intel, windows-latest, ubuntu-24.04-arm]
-    runs-on: ${{ matrix.os }}
+  why:
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install curl_cffi
-      - run: python -c "from curl_cffi import requests as r; print('KRISHA_STATUS', r.get('https://krisha.kz/prodazha/kvartiry/aktau/', impersonate='chrome', timeout=40).status_code)"
+      - run: |
+          echo "RES ip: $(curl -s https://ipinfo.io/json | tr -d '\n')"
+          for u in https://krisha.kz/ https://krisha.kz/robots.txt https://krisha.kz/prodazha/kvartiry/aktau/; do
+            echo "RES === $u"
+            curl -s -m 40 -D h.txt -o b.txt "$u" || true
+            sed 's/^/RES H /' h.txt
+            head -c 1500 b.txt | sed 's/^/RES B /'
+            echo
+          done
