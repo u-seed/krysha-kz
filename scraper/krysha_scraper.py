@@ -622,6 +622,15 @@ def found_total(soup):
 # --------------------------------------------------------------------------
 
 def make_session():
+    # krisha.kz стал отдавать 403 обычному requests с серверов GitHub (с 23.11) —
+    # пробуем TLS-отпечаток настоящего Chrome (curl_cffi), если он установлен
+    try:
+        from curl_cffi import requests as cr
+        s = cr.Session(impersonate="chrome")
+        s.headers.update({"Accept-Language": "ru-RU,ru;q=0.9,en;q=0.5"})
+        return s
+    except Exception:  # noqa: BLE001
+        pass
     import requests
     s = requests.Session()
     s.headers.update({
